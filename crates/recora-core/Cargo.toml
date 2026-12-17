@@ -1,0 +1,15 @@
+[package]
+name = "recora-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core .recordly project schema, history, settings, shortcuts, and local library persistence for RecoRA."
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+directories.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

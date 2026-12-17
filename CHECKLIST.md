@@ -1,0 +1,33 @@
+# RecoRA Development & Feature Parity Checklist
+
+- [x] **Phase 1 — Recordly Source Analysis**: Inspected all 2,549 source files, native C++ capture helpers, `.recordly` schema, and AGPL-3.0 licensing.
+- [x] **Phase 2 — Core Workspace & `.recordly` Compatibility (`recora-core`, `recora-timeline`)**:
+  - [x] Lossless `.recordly` v2 JSON schema with unknown-field preservation
+  - [x] Automatic v1 `trimRegions` -> `clipRegions` complement migration
+  - [x] Bounded Undo/Redo history stack & atomic project saves
+  - [x] Offline AppSettings, Dark/Light/System theme preference, customizable shortcuts, and local library scanner
+  - [x] Clip projection, clip splitting, multi-speed playback math
+  - [x] Zoom regions (`1.25x`–`5.0x`), 5 easing curves, connected zoom bridging, motion blur tuning, Auto-Zoom click clustering
+  - [x] Spring-smoothed cursor trajectory, velocity sway, click bounce, per-button click ripples, idle auto-hide
+- [x] **Phase 3 — Windows 10 Capture Engine (`recora-capture`)**:
+  - [x] Win32 display & DWM non-cloaked window enumerator + desktop wallpaper & theme registry reader
+  - [x] Capture exclusion helper (`WDA_EXCLUDEFROMCAPTURE`)
+  - [x] Windows Graphics Capture (WGC) D3D11 staging capture loop + BT.709 BGRA→NV12 converter
+  - [x] Windows Media Foundation hardware/software H.264 MP4 sink writer
+  - [x] WASAPI desktop loopback & microphone WAV recorder with live RMS metering
+  - [x] 120Hz Win32 cursor shape & click event telemetry recorder
+- [x] **Phase 4 — Unified GPU Compositor (`recora-render`)**:
+  - [x] `wgpu` 22 pipeline + WGSL compositor shader (gradients, squircle mask, drop shadow, camera zoom, radial blur, cursor)
+- [x] **Phase 5 — Export & Auto-Captions (`recora-export`)**:
+  - [x] Bundled minimal FFmpeg/FFprobe sidecar discovery, probing, multi-track MP4 muxing, and two-pass palette GIF optimizer
+  - [x] Atomic export progress, cancellation, and file-size estimator
+  - [x] On-demand Whisper GGML model downloader (`whisper-base`, `whisper-small`) + SRT/WebVTT parser & sidecar exporter
+- [x] **Phase 6 — Native Desktop UI (`recora-app`)**:
+  - [x] `eframe`/`egui` Windows 10 application with PerMonitorV2 DPI manifest (`build.rs`)
+  - [x] Dark / Light / System themes matching Recordly visual language
+  - [x] Recording HUD, Source Selector, Live Preview Canvas, 8-tab Studio Inspector, Multi-Track Timeline, Library Dashboard, Export Modal
+- [x] **Phase 7 — GitHub Actions CI & Licensing**:
+  - [x] `.github/workflows/build.yml` (`windows-latest`, workspace tests, optimized release build, FFmpeg sidecar bundling, ZIP artifact upload)
+  - [x] Verbatim AGPL-3.0 `LICENSE`, `THIRD_PARTY_NOTICES.md`, `README.md`, `ARCHITECTURE.md`
+- [x] **Phase 8 — Interactive Studio Workbench & Verification**:
+  - [x] Live interactive browser Studio Simulator, `.recordly` Migrator, Rust Repository Explorer, and one-click clean ZIP repo download

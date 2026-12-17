@@ -1,0 +1,17 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+*.pdb
+.recora/
+
+# Release artifacts
+/dist/
+/build/
+
+# Node / AI Studio companion
+node_modules/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example

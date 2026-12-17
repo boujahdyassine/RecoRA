@@ -1,0 +1,19 @@
+[package]
+name = "recora-export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MP4 and two-pass GIF export, bundled minimal FFmpeg sidecar bridge, SRT/VTT captions, and on-demand Whisper model management."
+
+[dependencies]
+anyhow.workspace = true
+color_quant.workspace = true
+gif.workspace = true
+image.workspace = true
+recora-core.workspace = true
+recora-timeline.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+ureq.workspace = true

@@ -1,0 +1,6 @@
+{
+  "name": "RecoRA — Native Rust Rebuild of Recordly for Windows 10",
+  "description": "Complete native Windows 10 x64 Rust rebuild of Recordly using egui, wgpu, Windows Graphics Capture, WASAPI, Media Foundation, and GitHub Actions automated builds, paired with an interactive Studio & Repository Workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
