@@ -5,12 +5,12 @@ use crate::CaptureError;
 use std::path::Path;
 use windows::core::{HSTRING, PCWSTR};
 use windows::Win32::Media::MediaFoundation::{
-    IMFAttributes, IMFMediaBuffer, IMFMediaType, IMFSample, IMFSinkWriter, MFCreateAttributes,
-    MFCreateMediaType, MFCreateMemoryBuffer, MFCreateSample, MFCreateSinkWriterFromURL,
-    MFMediaType_Video, MFShutdown, MFStartup, MFVideoFormat_H264, MFVideoFormat_NV12,
-    MFVideoInterlace_Progressive, MF_MT_AVG_BITRATE, MF_MT_FRAME_RATE, MF_MT_FRAME_SIZE,
-    MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_PIXEL_ASPECT_RATIO, MF_MT_SUBTYPE,
-    MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, MF_VERSION, MFSTARTUP_NOSOCKET,
+    IMFAttributes, IMFByteStream, IMFMediaBuffer, IMFMediaType, IMFSample, IMFSinkWriter,
+    MFCreateAttributes, MFCreateMediaType, MFCreateMemoryBuffer, MFCreateSample,
+    MFCreateSinkWriterFromURL, MFMediaType_Video, MFShutdown, MFStartup, MFVideoFormat_H264,
+    MFVideoFormat_NV12, MFVideoInterlace_Progressive, MF_MT_AVG_BITRATE, MF_MT_FRAME_RATE,
+    MF_MT_FRAME_SIZE, MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_PIXEL_ASPECT_RATIO,
+    MF_MT_SUBTYPE, MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, MF_VERSION, MFSTARTUP_NOSOCKET,
 };
 
 #[inline]
@@ -23,7 +23,6 @@ pub struct MfVideoEncoder {
     stream_index: u32,
     width: u32,
     height: u32,
-    fps: u32,
     frame_duration_hns: i64,
     first_timestamp_hns: Option<i64>,
     last_written_hns: i64,
@@ -59,7 +58,7 @@ impl MfVideoEncoder {
             let out_hstr = HSTRING::from(output_path.as_os_str());
             let writer = MFCreateSinkWriterFromURL(
                 PCWSTR::from_raw(out_hstr.as_ptr()),
-                None,
+                None::<&IMFByteStream>,
                 &attrs,
             )
             .map_err(|e| CaptureError::Native(format!("MFCreateSinkWriterFromURL failed: {e}")))?;
@@ -120,7 +119,7 @@ impl MfVideoEncoder {
                 .map_err(|e| CaptureError::Native(e.to_string()))?;
 
             writer
-                .SetInputMediaType(stream_index, &in_type, None)
+                .SetInputMediaType(stream_index, &in_type, None::<&IMFAttributes>)
                 .map_err(|e| CaptureError::Native(format!("SetInputMediaType NV12 failed: {e}")))?;
 
             writer
@@ -132,7 +131,6 @@ impl MfVideoEncoder {
                 stream_index,
                 width: w,
                 height: h,
-                fps,
                 frame_duration_hns: 10_000_000 / (fps as i64),
                 first_timestamp_hns: None,
                 last_written_hns: -1,

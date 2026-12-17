@@ -4,8 +4,8 @@ use crate::theme::{apply_theme, StudioPalette};
 use crate::ui;
 use recora_capture::{CaptureController, CaptureSource, RecordingSessionConfig};
 use recora_core::{
-    AppSettings, ClipRegion, CursorVisualType, EditorHistory, EditorProjectData,
-    RecordingLibrary, ShortcutsConfig, ZoomDepth, ZoomFocus, ZoomRegion,
+    AppSettings, CursorVisualType, EditorHistory, EditorProjectData, RecordingLibrary,
+    ShortcutsConfig, ZoomDepth, ZoomFocus, ZoomRegion,
 };
 use recora_export::{
     ExportFormat, ExportJobConfig, ExportProgress, ExportQuality, ModelDownloadProgress,
@@ -380,26 +380,32 @@ impl eframe::App for RecoRaApp {
             ctx.request_repaint();
         }
 
-        // Handle core editor keyboard shortcuts
+        // Handle core editor keyboard shortcuts (read input state first, act after lock releases)
         if !ctx.wants_keyboard_input() {
-            ctx.input(|i| {
-                if i.key_pressed(egui::Key::Space) {
-                    self.is_playing = !self.is_playing;
-                }
-                if i.modifiers.command && i.key_pressed(egui::Key::Z) {
-                    if i.modifiers.shift {
-                        self.redo();
-                    } else {
-                        self.undo();
-                    }
-                }
-                if i.modifiers.command && i.key_pressed(egui::Key::S) {
-                    self.save_project(false);
-                }
-                if i.modifiers.command && i.key_pressed(egui::Key::E) {
-                    self.show_export_modal = true;
-                }
+            let (toggle_play, do_undo, do_redo, do_save, do_export) = ctx.input(|i| {
+                let space = i.key_pressed(egui::Key::Space);
+                let z = i.modifiers.command && i.key_pressed(egui::Key::Z);
+                let undo = z && !i.modifiers.shift;
+                let redo = z && i.modifiers.shift;
+                let save = i.modifiers.command && i.key_pressed(egui::Key::S);
+                let export = i.modifiers.command && i.key_pressed(egui::Key::E);
+                (space, undo, redo, save, export)
             });
+            if toggle_play {
+                self.is_playing = !self.is_playing;
+            }
+            if do_undo {
+                self.undo();
+            }
+            if do_redo {
+                self.redo();
+            }
+            if do_save {
+                self.save_project(false);
+            }
+            if do_export {
+                self.show_export_modal = true;
+            }
         }
 
         ui::header::show_header(self, ctx);

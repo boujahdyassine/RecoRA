@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use windows::Win32::Foundation::HINSTANCE;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON,
 };
@@ -32,17 +33,18 @@ struct SystemCursorHandles {
 impl SystemCursorHandles {
     fn load() -> Self {
         unsafe {
+            let inst = HINSTANCE::default();
             Self {
-                arrow: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
-                ibeam: LoadCursorW(None, IDC_IBEAM).unwrap_or_default(),
-                hand: LoadCursorW(None, IDC_HAND).unwrap_or_default(),
-                cross: LoadCursorW(None, IDC_CROSS).unwrap_or_default(),
-                size_we: LoadCursorW(None, IDC_SIZEWE).unwrap_or_default(),
-                size_ns: LoadCursorW(None, IDC_SIZENS).unwrap_or_default(),
-                no: LoadCursorW(None, IDC_NO).unwrap_or_default(),
-                size_all: LoadCursorW(None, IDC_SIZEALL).unwrap_or_default(),
-                size_nwse: LoadCursorW(None, IDC_SIZENWSE).unwrap_or_default(),
-                size_nesw: LoadCursorW(None, IDC_SIZENESW).unwrap_or_default(),
+                arrow: LoadCursorW(inst, IDC_ARROW).unwrap_or_default(),
+                ibeam: LoadCursorW(inst, IDC_IBEAM).unwrap_or_default(),
+                hand: LoadCursorW(inst, IDC_HAND).unwrap_or_default(),
+                cross: LoadCursorW(inst, IDC_CROSS).unwrap_or_default(),
+                size_we: LoadCursorW(inst, IDC_SIZEWE).unwrap_or_default(),
+                size_ns: LoadCursorW(inst, IDC_SIZENS).unwrap_or_default(),
+                no: LoadCursorW(inst, IDC_NO).unwrap_or_default(),
+                size_all: LoadCursorW(inst, IDC_SIZEALL).unwrap_or_default(),
+                size_nwse: LoadCursorW(inst, IDC_SIZENWSE).unwrap_or_default(),
+                size_nesw: LoadCursorW(inst, IDC_SIZENESW).unwrap_or_default(),
             }
         }
     }

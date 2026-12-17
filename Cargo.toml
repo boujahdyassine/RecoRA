@@ -12,11 +12,7 @@ members = [
 [workspace.package]
 version = "1.0.0"
 edition = "2021"
-rust-version = "1.80"
 license = "AGPL-3.0-only"
-authors = ["RecoRA Contributors (rebuilt from Recordly)"]
-repository = "https://github.com/your-org/RecoRA"
-description = "Lightweight native Rust screen recorder and video editor for Windows 10 x64, rebuilt from Recordly."
 
 [workspace.dependencies]
 recora-core = { path = "crates/recora-core" }

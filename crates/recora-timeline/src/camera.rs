@@ -263,10 +263,11 @@ pub fn auto_generate_zoom_regions(
     let mut sum_y = sorted[0].y as f64;
     let mut count = 1.0_f64;
 
-    let mut flush = |start: f64, end: f64, sx: f64, sy: f64, n: f64, idx: usize| {
+    let mut flush = |start: f64, end: f64, sx: f64, sy: f64, n: f64| {
         let s = (start - PRE_LEAD_MS).max(0.0);
         let e = (end + POST_HOLD_MS).min(total_duration_ms);
         if e - s >= 600.0 {
+            let idx = regions.len();
             regions.push(ZoomRegion {
                 id: format!("auto-zoom-{}", idx + 1),
                 start_ms: s,
@@ -290,8 +291,7 @@ pub fn auto_generate_zoom_regions(
             sum_y += click.y as f64;
             count += 1.0;
         } else {
-            let idx = regions.len();
-            flush(cluster_start, cluster_end, sum_x, sum_y, count, idx);
+            flush(cluster_start, cluster_end, sum_x, sum_y, count);
             cluster_start = click.time_ms;
             cluster_end = click.time_ms;
             sum_x = click.x as f64;
@@ -299,8 +299,7 @@ pub fn auto_generate_zoom_regions(
             count = 1.0;
         }
     }
-    let idx = regions.len();
-    flush(cluster_start, cluster_end, sum_x, sum_y, count, idx);
+    flush(cluster_start, cluster_end, sum_x, sum_y, count);
     regions
 }
 

@@ -6,7 +6,6 @@ license.workspace = true
 description = "Unified wgpu WGSL GPU compositor shared between RecoRA live preview and offline video export."
 
 [dependencies]
-anyhow.workspace = true
 bytemuck.workspace = true
 recora-core.workspace = true
 recora-timeline.workspace = true
