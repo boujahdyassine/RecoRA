@@ -107,7 +107,7 @@ export const ZOOM_DEPTH_SCALES: Record<ZoomRegion['depth'], number> = {
 
 export function createInitialStudioState(): StudioState {
   return {
-    wallpaperId: 'gradient:tahoe-dark',
+    wallpaperId: '#09090b',
     aspectRatio: '16:9',
     padding: 12,
     borderRadius: 16,

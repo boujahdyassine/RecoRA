@@ -2,9 +2,12 @@
 //! Compiles the WGSL compositor once and renders identically to either the live `egui`
 //! preview texture or an offscreen headless export frame buffer.
 
+pub mod software;
+
 use bytemuck::{Pod, Zeroable};
 use recora_core::{ProjectEditorState, BUILT_IN_WALLPAPERS};
 use recora_timeline::{CameraFrameState, CursorPose};
+pub use software::{composite_frame_bgra, load_wallpaper_backdrop, BackdropImage};
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
@@ -120,8 +123,8 @@ pub fn resolve_wallpaper_colors(wallpaper_id: &str) -> ([f32; 3], [f32; 3], f32)
             }
         }
     }
-    // Default Tahoe Dark studio gradient
-    ([0.059, 0.090, 0.165], [0.118, 0.227, 0.541], 135.0)
+    // Default clean obsidian dark background (#09090B)
+    ([0.035, 0.035, 0.043], [0.035, 0.035, 0.043], 135.0)
 }
 
 /// Live `wgpu` rendering pipeline backing both the preview viewport and offscreen export.

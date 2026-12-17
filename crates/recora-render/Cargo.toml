@@ -7,6 +7,7 @@ description = "Unified wgpu WGSL GPU compositor shared between RecoRA live previ
 
 [dependencies]
 bytemuck.workspace = true
+image.workspace = true
 recora-core.workspace = true
 recora-timeline.workspace = true
 wgpu.workspace = true

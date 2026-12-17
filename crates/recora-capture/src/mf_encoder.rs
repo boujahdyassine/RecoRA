@@ -1,5 +1,6 @@
 //! Windows Media Foundation hardware/software H.264 MP4 sink writer.
-//! Mirrors Recordly's `mf_encoder.cpp` NV12 -> H.264 encoding design directly in Rust.
+//! Mirrors Recordly's `mf_encoder.cpp` NV12 -> H.264 encoding design directly in Rust,
+//! with RAII MF/COM cleanup and configurable bitrate per ExportQuality tier.
 
 use crate::CaptureError;
 use std::path::Path;
@@ -12,10 +13,40 @@ use windows::Win32::Media::MediaFoundation::{
     MF_MT_FRAME_SIZE, MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_PIXEL_ASPECT_RATIO,
     MF_MT_SUBTYPE, MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, MF_VERSION, MFSTARTUP_NOSOCKET,
 };
+use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
 
 #[inline]
 fn pack_u32_pair(high: u32, low: u32) -> u64 {
     ((high as u64) << 32) | (low as u64)
+}
+
+struct MfEncoderInitGuard {
+    com_inited: bool,
+    mf_started: bool,
+}
+
+impl MfEncoderInitGuard {
+    fn disarm(mut self) -> (bool, bool) {
+        let out = (self.com_inited, self.mf_started);
+        self.com_inited = false;
+        self.mf_started = false;
+        out
+    }
+}
+
+impl Drop for MfEncoderInitGuard {
+    fn drop(&mut self) {
+        if self.mf_started {
+            unsafe {
+                let _ = MFShutdown();
+            }
+        }
+        if self.com_inited {
+            unsafe {
+                CoUninitialize();
+            }
+        }
+    }
 }
 
 pub struct MfVideoEncoder {
@@ -26,6 +57,7 @@ pub struct MfVideoEncoder {
     frame_duration_hns: i64,
     first_timestamp_hns: Option<i64>,
     last_written_hns: i64,
+    com_inited: bool,
     mf_started: bool,
     finalized: bool,
 }
@@ -38,13 +70,31 @@ impl MfVideoEncoder {
         fps: u32,
         prefer_hardware: bool,
     ) -> Result<Self, CaptureError> {
+        Self::new_with_bitrate(output_path, width, height, fps, prefer_hardware, None)
+    }
+
+    pub fn new_with_bitrate(
+        output_path: &Path,
+        width: u32,
+        height: u32,
+        fps: u32,
+        prefer_hardware: bool,
+        target_bitrate_bps: Option<u32>,
+    ) -> Result<Self, CaptureError> {
         let w = (width & !1).max(2);
         let h = (height & !1).max(2);
         let fps = fps.clamp(15, 120);
 
         unsafe {
+            let com_ok = CoInitializeEx(None, COINIT_MULTITHREADED).is_ok();
+            let mut guard = MfEncoderInitGuard {
+                com_inited: com_ok,
+                mf_started: false,
+            };
+
             MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET)
                 .map_err(|e| CaptureError::Native(format!("MFStartup failed: {e}")))?;
+            guard.mf_started = true;
 
             let mut attrs: Option<IMFAttributes> = None;
             MFCreateAttributes(&mut attrs, 2)
@@ -73,9 +123,13 @@ impl MfVideoEncoder {
                 .SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_H264)
                 .map_err(|e| CaptureError::Native(e.to_string()))?;
 
-            // High-quality adaptive bitrate scaled by pixel count & frame rate (8–24 Mbps)
+            // Adaptive bitrate scaled by pixel count & frame rate or explicit quality target
             let pixels = (w as u64) * (h as u64);
-            let bitrate = ((pixels * (fps as u64) / 8).clamp(8_000_000, 24_000_000)) as u32;
+            let default_bitrate = ((pixels * (fps as u64) / 8).clamp(8_000_000, 28_000_000)) as u32;
+            let bitrate = target_bitrate_bps
+                .unwrap_or(default_bitrate)
+                .clamp(2_000_000, 45_000_000);
+
             out_type
                 .SetUINT32(&MF_MT_AVG_BITRATE, bitrate)
                 .map_err(|e| CaptureError::Native(e.to_string()))?;
@@ -126,6 +180,8 @@ impl MfVideoEncoder {
                 .BeginWriting()
                 .map_err(|e| CaptureError::Native(format!("BeginWriting failed: {e}")))?;
 
+            let (com_inited, mf_started) = guard.disarm();
+
             Ok(Self {
                 writer,
                 stream_index,
@@ -134,7 +190,8 @@ impl MfVideoEncoder {
                 frame_duration_hns: 10_000_000 / (fps as i64),
                 first_timestamp_hns: None,
                 last_written_hns: -1,
-                mf_started: true,
+                com_inited,
+                mf_started,
                 finalized: false,
             })
         }
@@ -214,6 +271,11 @@ impl Drop for MfVideoEncoder {
         if self.mf_started {
             unsafe {
                 let _ = MFShutdown();
+            }
+        }
+        if self.com_inited {
+            unsafe {
+                CoUninitialize();
             }
         }
     }

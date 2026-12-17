@@ -1400,7 +1400,7 @@ fn default_fifty() -> f32 {
     50.0
 }
 fn default_wallpaper() -> String {
-    "gradient:tahoe-dark".to_string()
+    "#09090b".to_string()
 }
 fn default_shadow_intensity() -> f32 {
     DEFAULT_SHADOW_INTENSITY

@@ -9,13 +9,18 @@ pub mod color;
 #[cfg(target_os = "windows")]
 pub mod cursor_monitor;
 #[cfg(target_os = "windows")]
+pub mod mf_decoder;
+#[cfg(target_os = "windows")]
 pub mod mf_encoder;
 #[cfg(target_os = "windows")]
 pub mod sources;
+pub mod video_player;
 #[cfg(target_os = "windows")]
 pub mod wasapi;
 #[cfg(target_os = "windows")]
 pub mod wgc;
+
+pub use video_player::{PreviewFrame, PreviewVideoPlayer};
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;

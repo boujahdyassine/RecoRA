@@ -62,6 +62,8 @@ pub struct AppSettings {
     pub custom_ffmpeg_path: Option<PathBuf>,
     pub recent_projects: Vec<PathBuf>,
     pub whisper_models_dir: PathBuf,
+    #[serde(default)]
+    pub custom_wallpapers: Vec<PathBuf>,
 }
 
 impl Default for AppSettings {
@@ -73,6 +75,7 @@ impl Default for AppSettings {
             custom_ffmpeg_path: None,
             recent_projects: Vec::new(),
             whisper_models_dir: app_data_dir().join("models"),
+            custom_wallpapers: Vec::new(),
         }
     }
 }
@@ -104,6 +107,16 @@ impl AppSettings {
         self.recent_projects.retain(|p| p != &path);
         self.recent_projects.insert(0, path);
         self.recent_projects.truncate(20);
+    }
+
+    pub fn add_custom_wallpaper(&mut self, path: PathBuf) {
+        self.custom_wallpapers.retain(|p| p != &path);
+        self.custom_wallpapers.insert(0, path);
+        self.custom_wallpapers.truncate(24);
+    }
+
+    pub fn remove_custom_wallpaper(&mut self, path: &std::path::Path) {
+        self.custom_wallpapers.retain(|p| p.as_path() != path);
     }
 }
 

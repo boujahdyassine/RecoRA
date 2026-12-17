@@ -78,18 +78,18 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0E1015] text-slate-900 dark:text-[#F3F4F6]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="flex items-center justify-between gap-8 px-6 h-14 bg-white dark:bg-[#161922] border-b border-slate-200 dark:border-[#242B3A] shrink-0">
+    <div className="min-h-screen h-screen flex flex-col bg-[#F4F4F5] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100">
+      {/* Strict 3-Zone Top Bar Contract in Sharp Boxed Style */}
+      <header className="flex items-center justify-between gap-8 px-6 h-13 bg-white dark:bg-[#09090B] border-b border-zinc-300 dark:border-[#26262C] shrink-0">
         <a
           href="#studio"
           onClick={(e) => {
             e.preventDefault();
             setActiveTab('studio');
           }}
-          className="text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+          className="text-base font-bold font-mono tracking-wider text-zinc-950 dark:text-white whitespace-nowrap shrink-0"
         >
-          RecoRA
+          RECORA
         </a>
 
         <nav className="flex items-center gap-6 overflow-x-auto" aria-label="Primary">
@@ -100,10 +100,10 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+                className={`py-1 text-xs font-mono font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                   active
-                    ? 'text-slate-900 dark:text-white border-blue-600'
-                    : 'text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-zinc-950 dark:text-white border-zinc-950 dark:border-white'
+                    : 'text-zinc-500 dark:text-zinc-400 border-transparent hover:text-zinc-950 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -116,7 +116,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleDownloadRepoZip}
-            className="px-4 py-2 text-xs font-semibold rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2 text-xs font-mono font-semibold bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 transition-colors whitespace-nowrap shrink-0"
           >
             Download Repo ZIP
           </button>

@@ -11,6 +11,6 @@ pub use captions::{
 };
 pub use ffmpeg::{FfmpegSidecar, MediaProbeInfo};
 pub use pipeline::{
-    estimate_export_size_bytes, run_export_job, ExportFormat, ExportJobConfig, ExportProgress,
-    ExportQuality, ExportResult,
+    estimate_export_size_bytes, resolve_export_dimensions, run_export_job, ExportFormat,
+    ExportJobConfig, ExportProgress, ExportQuality, ExportResult,
 };

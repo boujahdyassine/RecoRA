@@ -1,5 +1,5 @@
 import React from 'react';
-import {CheckCircle2, Cpu, Download, HardDrive, Layers, ShieldCheck} from 'lucide-react';
+import {Download} from 'lucide-react';
 
 interface ArchitectureViewProps {
   onDownloadZip: () => void;
@@ -19,28 +19,28 @@ const COMPARISON_ROWS = [
     impact: 'Eliminates helper subprocesses & IPC copies',
   },
   {
-    layer: 'Hardware Encoding',
-    recordly: 'C++ Media Foundation sink writer + WebCodecs export',
-    recora: 'Native Rust Media Foundation H.264 + minimal FFmpeg sidecar',
-    impact: 'BT.709 NV12 hardware H.264 + 2-pass palette GIF',
+    layer: 'Video Preview & Export',
+    recordly: 'Chromium <video> + WebCodecs + FFmpeg',
+    recora: 'Native Media Foundation IMFSourceReader & IMFSinkWriter + native GIF',
+    impact: 'Live frame playback + full composited MP4/GIF even without FFmpeg',
   },
   {
     layer: 'Audio Capture',
     recordly: 'C++ WASAPI loopback + separate Electron mic stream',
     recora: 'Unified Rust WASAPI loopback & mic PCM WAV + RMS meter',
-    impact: 'Lock-free atomic metering & zero-drift sync',
+    impact: 'Lock-free atomic metering & optional FFmpeg audio muxing',
   },
   {
     layer: 'Cursor Telemetry',
     recordly: 'External cursor-monitor.exe + uiohook-napi native addon',
-    recora: '120Hz Win32 GetCursorInfo + canonical shape & click monitor',
-    impact: 'Direct spring smoothing, sway, bounce & ripples',
+    recora: '120Hz Win32 GetCursorInfo + vector arrow polygon & click ripples',
+    impact: 'Spring smoothing, sway, bounce & crisp vector rendering',
   },
   {
     layer: 'Auto-Captions',
     recordly: 'Bundled sherpa-onnx-node + ONNX Runtime binaries',
     recora: 'On-demand Whisper GGML downloads + SRT/VTT sidecars',
-    impact: 'Keeps RecoRA.exe compact while preserving AI captions',
+    impact: 'Compact native executable with offline caption workflows',
   },
   {
     layer: 'Accounts & Cloud',
@@ -52,42 +52,42 @@ const COMPARISON_ROWS = [
 
 const PHASES = [
   {
-    phase: 'Phase 1',
+    num: '01',
     title: 'Recordly v2.0.0 Full Source Analysis',
-    detail: 'Audited all 2,549 files, C++ Windows capture helpers, PixiJS compositor, .recordly schema, and AGPL-3.0 notices.',
+    detail: 'Audited capture helpers, compositor pipeline, .recordly schema, and AGPL-3.0 notices.',
   },
   {
-    phase: 'Phase 2',
+    num: '02',
     title: 'Core Workspace & .recordly Compatibility',
     detail: 'Built recora-core and recora-timeline with lossless JSON migration, Undo/Redo history, clip splitting, and spring physics.',
   },
   {
-    phase: 'Phase 3',
-    title: 'Native Windows 10 Capture Engine',
-    detail: 'Implemented WGC D3D11 capture, BT.709 NV12 conversion, Media Foundation H.264 encoder, WASAPI audio, and 120Hz cursor monitor.',
+    num: '03',
+    title: 'Native Windows 10 Capture & Decoder Engine',
+    detail: 'Implemented WGC D3D11 capture, BT.709 NV12 conversion, Media Foundation H.264 encoder & IMFSourceReader decoder, WASAPI audio, and 120Hz cursor monitor.',
   },
   {
-    phase: 'Phase 4',
-    title: 'Unified wgpu GPU Compositor',
-    detail: 'Wrote shared WGSL shaders for gradients, squircle frame SDF, drop shadows, zoom pan, radial blur, and cursor rendering.',
+    num: '04',
+    title: 'Compositor & Vector Cursor Renderer',
+    detail: 'Built WGSL shaders plus deterministic software frame compositor for smooth gradients, drop shadows, zoom/pan, blur redactions, and vector cursors.',
   },
   {
-    phase: 'Phase 5',
-    title: 'Export Pipeline & On-Demand Whisper Captions',
-    detail: 'Implemented FFmpeg sidecar locator, MP4 muxer, two-pass palette GIF encoder, SRT/VTT parser, and Whisper GGML downloader.',
+    num: '05',
+    title: 'Standalone MP4/GIF Export & Whisper Captions',
+    detail: 'Built frame-by-frame composited MP4/GIF export via Media Foundation + native gif crate, optional FFmpeg audio muxing, and SRT/VTT sidecars.',
   },
   {
-    phase: 'Phase 6',
-    title: 'Native Windows 10 egui Desktop Interface',
-    detail: 'Built Recording HUD, Studio Preview, 8-tab Inspector, Multi-Track Timeline, Library Dashboard, Export Modal, and DPI manifest.',
+    num: '06',
+    title: 'Sharp Boxed Native egui Interface',
+    detail: 'Crafted architectural boxed Recording HUD, live-decoded Studio Preview, 8-tab Inspector, Multi-Track Timeline, Library grid, and Export Modal.',
   },
   {
-    phase: 'Phase 7',
-    title: 'GitHub Actions Windows CI & Licensing',
-    detail: 'Configured windows-latest workflow (cargo test, LTO release build, FFmpeg essentials bundling, artifact upload) and AGPL-3.0 notices.',
+    num: '07',
+    title: 'GitHub Actions Windows CI & Bundling',
+    detail: 'Configured windows-latest workflow with workspace tests, LTO release build, BtbN FFmpeg essentials bundling, and portable ZIP artifact.',
   },
   {
-    phase: 'Phase 8',
+    num: '08',
     title: 'Verification & Packaging Workbench',
     detail: 'Unit-tested timeline/migration/ZIP modules and verified interactive Studio preview and repository export end-to-end.',
   },
@@ -95,79 +95,75 @@ const PHASES = [
 
 export const ArchitectureView: React.FC<ArchitectureViewProps> = ({onDownloadZip}) => {
   return (
-    <div className="flex-1 overflow-y-auto bg-[#F8FAFC] dark:bg-[#0E1015] p-6">
+    <div className="flex-1 overflow-y-auto bg-[#F4F4F5] dark:bg-[#09090B] p-6">
       <div className="max-w-6xl mx-auto space-y-8">
-        {/* Top Summary Band */}
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        {/* Header Strip */}
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-zinc-300 dark:border-[#26262C]">
           <div className="space-y-1 max-w-2xl">
-            <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-lg font-semibold text-zinc-950 dark:text-white">
+              <span className="font-mono text-red-500 text-sm mr-2.5">01</span>
               RecoRA Architecture & Migration Parity
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Complete single-binary Rust rebuild of Recordly for Windows 10 64-bit, engineered for minimal RAM usage, fast startup, and automated GitHub Actions builds.
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              Single-binary Rust rebuild of Recordly for Windows 10 64-bit, engineered for low RAM, live Media Foundation preview/export, and automated GitHub Actions packaging.
             </p>
           </div>
           <button
             type="button"
             onClick={onDownloadZip}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md border border-slate-200 dark:border-[#2A3244] bg-white dark:bg-[#161922] text-slate-700 dark:text-slate-200 hover:border-blue-500 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-mono font-semibold bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 transition-colors whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             Export GitHub-Ready ZIP
           </button>
         </div>
 
-        {/* 4 Engineering Target Specs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* 4 Sharp Boxed Target Specs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-zinc-300 dark:border-[#26262C] bg-white dark:bg-[#111113] divide-y sm:divide-y-0 sm:divide-x divide-zinc-300 dark:divide-[#26262C]">
           {[
-            {icon: HardDrive, label: 'Target Release Profile', value: 'LTO Fat · Stripped', sub: 'opt-level=3 · panic=abort'},
-            {icon: Cpu, label: 'Capture & GPU Stack', value: 'WGC + D3D11 + wgpu', sub: 'WASAPI · Media Foundation'},
-            {icon: Layers, label: 'Cargo Workspace', value: '6 Modular Crates', sub: 'Core · Timeline · Capture · Render · Export · App'},
-            {icon: ShieldCheck, label: 'License & Privacy', value: 'AGPL-3.0 Offline', sub: 'Zero cloud accounts or telemetry'},
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                className="p-4 rounded-lg bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#242B3A] space-y-1.5"
-              >
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                  <span>{item.label}</span>
-                  <Icon className="w-4 h-4 text-blue-500" />
-                </div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                  {item.value}
-                </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">{item.sub}</div>
+            {num: '01', label: 'Release Profile', value: 'LTO Fat · Stripped', sub: 'opt-level=3 · panic=abort'},
+            {num: '02', label: 'Capture & Media Stack', value: 'WGC + MF + wgpu', sub: 'D3D11 · WASAPI · Native GIF'},
+            {num: '03', label: 'Cargo Workspace', value: '6 Modular Crates', sub: 'Core · Timeline · Capture · Render · Export · App'},
+            {num: '04', label: 'License & Privacy', value: 'AGPL-3.0 Offline', sub: 'Zero cloud accounts or telemetry'},
+          ].map((item) => (
+            <div key={item.label} className="p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                <span className="text-red-500 font-semibold">{item.num}</span>
+                <span>{item.label}</span>
               </div>
-            );
-          })}
+              <div className="text-sm font-semibold text-zinc-950 dark:text-white">
+                {item.value}
+              </div>
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">{item.sub}</div>
+            </div>
+          ))}
         </div>
 
         {/* Recordly vs RecoRA Comparison Table */}
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+            <span className="font-mono text-red-500 text-xs mr-2">02</span>
             Recordly v2.0.0 vs RecoRA (Native Rust)
           </h2>
-          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-[#242B3A] bg-white dark:bg-[#161922]">
+          <div className="overflow-x-auto border border-zinc-300 dark:border-[#26262C] bg-white dark:bg-[#111113]">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-[#242B3A] text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-zinc-300 dark:border-[#26262C] bg-zinc-50 dark:bg-[#18181B] font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                   <th className="py-3 px-4 font-semibold">Subsystem</th>
                   <th className="py-3 px-4 font-semibold">Original Recordly (Electron)</th>
                   <th className="py-3 px-4 font-semibold">RecoRA (Windows 10 Rust)</th>
                   <th className="py-3 px-4 font-semibold">Engineering Gain</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-[#242B3A]">
+              <tbody className="divide-y divide-zinc-200 dark:divide-[#26262C]">
                 {COMPARISON_ROWS.map((row) => (
-                  <tr key={row.layer} className="hover:bg-slate-50 dark:hover:bg-[#1C212E]">
-                    <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                  <tr key={row.layer} className="hover:bg-zinc-50 dark:hover:bg-[#18181B]">
+                    <td className="py-3 px-4 font-semibold text-zinc-950 dark:text-white whitespace-nowrap">
                       {row.layer}
                     </td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.recordly}</td>
-                    <td className="py-3 px-4 text-slate-900 dark:text-slate-200 font-medium">{row.recora}</td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{row.impact}</td>
+                    <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">{row.recordly}</td>
+                    <td className="py-3 px-4 text-zinc-900 dark:text-zinc-200 font-medium">{row.recora}</td>
+                    <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">{row.impact}</td>
                   </tr>
                 ))}
               </tbody>
@@ -175,29 +171,29 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({onDownloadZip
           </div>
         </section>
 
-        {/* 8-Phase Completion Checklist */}
+        {/* 8-Phase Boxed Features Grid matching Reference Screenshot #5 */}
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            8-Phase Migration Checklist
+          <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+            <span className="font-mono text-red-500 text-xs mr-2">03</span>
+            Build & Migration Checklist
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {PHASES.map((p) => (
               <div
-                key={p.phase}
-                className="p-4 rounded-lg bg-white dark:bg-[#161922] border border-slate-200 dark:border-[#242B3A] flex items-start gap-3"
+                key={p.num}
+                className="p-4 bg-white dark:bg-[#111113] border border-zinc-300 dark:border-[#26262C] space-y-1.5"
               >
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                <div className="space-y-1">
-                  <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {p.phase} · Completed
-                  </div>
-                  <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs font-bold text-red-500 tabular-nums">
+                    {p.num}
+                  </span>
+                  <div className="text-sm font-semibold text-zinc-950 dark:text-white">
                     {p.title}
                   </div>
-                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {p.detail}
-                  </p>
                 </div>
+                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 pl-7">
+                  {p.detail}
+                </p>
               </div>
             ))}
           </div>

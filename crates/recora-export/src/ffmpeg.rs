@@ -33,9 +33,21 @@ pub struct FfmpegSidecar {
     pub ffprobe_path: Option<PathBuf>,
 }
 
+#[cfg(target_os = "windows")]
+fn configure_command(cmd: &mut Command) -> &mut Command {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    cmd.creation_flags(CREATE_NO_WINDOW)
+}
+
+#[cfg(not(target_os = "windows"))]
+fn configure_command(cmd: &mut Command) -> &mut Command {
+    cmd
+}
+
 impl FfmpegSidecar {
     /// Resolves `ffmpeg.exe` in order: user override -> sibling `bin/ffmpeg.exe` next to `RecoRA.exe`
-    /// -> same folder as `RecoRA.exe` -> system `PATH`.
+    /// -> same folder as `RecoRA.exe` -> `%LOCALAPPDATA%\RecoRA\bin\ffmpeg.exe` -> system `PATH`.
     pub fn discover(custom_override: Option<&Path>) -> Result<Self, FfmpegError> {
         let exe_name = if cfg!(target_os = "windows") {
             "ffmpeg.exe"
@@ -56,12 +68,25 @@ impl FfmpegSidecar {
             if let Some(dir) = curr_exe.parent() {
                 candidates.push(dir.join("bin").join(exe_name));
                 candidates.push(dir.join(exe_name));
+                if let Some(parent) = dir.parent() {
+                    candidates.push(parent.join("bin").join(exe_name));
+                }
             }
+        }
+        if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
+            candidates.push(
+                PathBuf::from(local_app_data)
+                    .join("RecoRA")
+                    .join("bin")
+                    .join(exe_name),
+            );
         }
         candidates.push(PathBuf::from(exe_name));
 
         for candidate in candidates {
-            let ok = Command::new(&candidate)
+            let mut cmd = Command::new(&candidate);
+            configure_command(&mut cmd);
+            let ok = cmd
                 .arg("-version")
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -89,7 +114,9 @@ impl FfmpegSidecar {
             .ffprobe_path
             .as_deref()
             .unwrap_or_else(|| Path::new("ffprobe"));
-        let output = Command::new(probe_bin)
+        let mut cmd = Command::new(probe_bin);
+        configure_command(&mut cmd);
+        let output = cmd
             .args([
                 "-v",
                 "quiet",
@@ -154,7 +181,9 @@ impl FfmpegSidecar {
         video_path: &Path,
         wav_out: &Path,
     ) -> Result<(), FfmpegError> {
-        let output = Command::new(&self.ffmpeg_path)
+        let mut cmd = Command::new(&self.ffmpeg_path);
+        configure_command(&mut cmd);
+        let output = cmd
             .args(["-y", "-i"])
             .arg(video_path)
             .args(["-vn", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1"])
@@ -182,12 +211,67 @@ impl FfmpegSidecar {
             fps.clamp(5, 30),
             max_width.clamp(320, 1920)
         );
-        let output = Command::new(&self.ffmpeg_path)
+        let mut cmd = Command::new(&self.ffmpeg_path);
+        configure_command(&mut cmd);
+        let output = cmd
             .args(["-y", "-i"])
             .arg(input_video)
             .args(["-vf", &filter, "-loop", "0"])
             .arg(output_gif)
             .output()?;
+        if !output.status.success() {
+            return Err(FfmpegError::Failed {
+                code: output.status.code().unwrap_or(-1),
+                stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+            });
+        }
+        Ok(())
+    }
+
+    /// Muxes an already-composited H.264 video (`-c:v copy`) with audio sidecars into MP4.
+    pub fn mux_video_copy_with_audio(
+        &self,
+        video_in: &Path,
+        audio_tracks: &[PathBuf],
+        output_mp4: &Path,
+    ) -> Result<(), FfmpegError> {
+        let existing_audio: Vec<&PathBuf> = audio_tracks.iter().filter(|p| p.exists()).collect();
+        if existing_audio.is_empty() {
+            std::fs::copy(video_in, output_mp4)?;
+            return Ok(());
+        }
+
+        let mut cmd = Command::new(&self.ffmpeg_path);
+        configure_command(&mut cmd);
+        cmd.args(["-y", "-i"]).arg(video_in);
+        for a in &existing_audio {
+            cmd.arg("-i").arg(a);
+        }
+
+        if existing_audio.len() > 1 {
+            let amix = format!(
+                "amix=inputs={}:duration=shortest:dropout_transition=2[aout]",
+                existing_audio.len()
+            );
+            cmd.args(["-filter_complex", &amix, "-map", "0:v:0", "-map", "[aout]"]);
+        } else {
+            cmd.args(["-map", "0:v:0", "-map", "1:a:0"]);
+        }
+
+        cmd.args([
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-shortest",
+            "-movflags",
+            "+faststart",
+        ])
+        .arg(output_mp4);
+
+        let output = cmd.output()?;
         if !output.status.success() {
             return Err(FfmpegError::Failed {
                 code: output.status.code().unwrap_or(-1),
@@ -207,6 +291,7 @@ impl FfmpegSidecar {
         preset: &str,
     ) -> Result<(), FfmpegError> {
         let mut cmd = Command::new(&self.ffmpeg_path);
+        configure_command(&mut cmd);
         cmd.args(["-y", "-i"]).arg(video_in);
 
         let existing_audio: Vec<&PathBuf> = audio_tracks.iter().filter(|p| p.exists()).collect();
