@@ -108,7 +108,7 @@ pub fn show_preview_viewport(app: &mut RecoRaApp, ctx: &egui::Context) {
             frame_painter.rect_stroke(
                 frame_rect,
                 Rounding::same(radius),
-                Stroke::new(1.0, Color32::from_white_alpha(28)),
+                Stroke::new(1.0_f32, Color32::from_white_alpha(28)),
             );
 
             // Project normalized source coordinate through active camera zoom
@@ -174,7 +174,7 @@ pub fn show_preview_viewport(app: &mut RecoRaApp, ctx: &egui::Context) {
                         frame_painter.rect_stroke(
                             r,
                             Rounding::same(4.0),
-                            Stroke::new(2.0, palette.annotation_track),
+                            Stroke::new(2.0_f32, palette.annotation_track),
                         );
                     }
                 }
@@ -189,7 +189,7 @@ pub fn show_preview_viewport(app: &mut RecoRaApp, ctx: &egui::Context) {
                     frame_painter.circle_stroke(
                         pos,
                         r_px,
-                        Stroke::new(2.5, Color32::from_rgba_unmultiplied(59, 130, 246, a)),
+                        Stroke::new(2.5_f32, Color32::from_rgba_unmultiplied(59, 130, 246, a)),
                     );
                 }
                 if cur.opacity > 0.02 {
@@ -200,7 +200,7 @@ pub fn show_preview_viewport(app: &mut RecoRaApp, ctx: &egui::Context) {
                     frame_painter.circle_stroke(
                         pos,
                         r,
-                        Stroke::new(1.5, Color32::from_rgba_unmultiplied(15, 23, 42, a)),
+                        Stroke::new(1.5_f32, Color32::from_rgba_unmultiplied(15, 23, 42, a)),
                     );
                 }
             }
@@ -223,7 +223,7 @@ pub fn show_preview_viewport(app: &mut RecoRaApp, ctx: &egui::Context) {
                 painter.rect_stroke(
                     pip_rect,
                     Rounding::same(pip_round),
-                    Stroke::new(2.0, Color32::from_white_alpha(90)),
+                    Stroke::new(2.0_f32, Color32::from_white_alpha(90)),
                 );
                 painter.text(
                     pip_center,

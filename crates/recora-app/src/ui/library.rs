@@ -60,7 +60,7 @@ pub fn show_library_workspace(app: &mut RecoRaApp, ctx: &egui::Context) {
                 for entry in filtered {
                     egui::Frame::none()
                         .fill(palette.panel_bg)
-                        .stroke(Stroke::new(1.0, palette.hairline))
+                        .stroke(Stroke::new(1.0_f32, palette.hairline))
                         .rounding(Rounding::same(8.0))
                         .inner_margin(12.0)
                         .show(ui, |ui| {

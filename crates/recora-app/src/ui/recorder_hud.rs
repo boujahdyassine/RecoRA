@@ -23,7 +23,7 @@ pub fn show_recorder_workspace(app: &mut RecoRaApp, ctx: &egui::Context) {
 
             egui::Frame::none()
                 .fill(palette.panel_bg)
-                .stroke(Stroke::new(1.0, palette.hairline))
+                .stroke(Stroke::new(1.0_f32, palette.hairline))
                 .rounding(Rounding::same(12.0))
                 .inner_margin(20.0)
                 .show(ui, |ui| {

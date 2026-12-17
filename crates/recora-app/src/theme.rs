@@ -85,11 +85,11 @@ pub fn apply_theme(ctx: &egui::Context, pref: ThemePreference) -> StudioPalette 
     visuals.extreme_bg_color = palette.canvas_bg;
     visuals.faint_bg_color = palette.surface_alt;
     visuals.selection.bg_fill = palette.accent;
-    visuals.selection.stroke = Stroke::new(1.0, Color32::WHITE);
-    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, palette.hairline);
+    visuals.selection.stroke = Stroke::new(1.0_f32, Color32::WHITE);
+    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, palette.hairline);
     visuals.widgets.inactive.bg_fill = palette.surface_alt;
-    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, palette.hairline);
-    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, palette.accent);
+    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, palette.hairline);
+    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, palette.accent);
     visuals.window_rounding = Rounding::same(10.0);
 
     ctx.set_visuals(visuals);

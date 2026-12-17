@@ -2,7 +2,7 @@
 //! clip splitting/speed controls, zoom blocks, annotations, audio overlays, and captions.
 
 use crate::state::RecoRaApp;
-use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Rounding, Sense, Stroke, TopBottomPanel, Vec2};
+use egui::{Align2, Color32, FontId, Pos2, Rect, Rounding, Sense, Stroke, TopBottomPanel, Vec2};
 use recora_core::{ZoomDepth, ZoomFocus, ZoomRegion};
 use recora_timeline::split_clip_at;
 
@@ -62,11 +62,11 @@ pub fn show_timeline(app: &mut RecoRaApp, ctx: &egui::Context) {
             ui.separator();
 
             // Multi-track canvas
-            let label_w = 88.0;
-            let row_h = 28.0;
-            let ruler_h = 22.0;
+            let label_w = 88.0_f32;
+            let row_h = 28.0_f32;
+            let ruler_h = 22.0_f32;
             let avail = ui.available_size();
-            let canvas_h = (ruler_h + row_h * 5.0 + 16.0).max(avail.y);
+            let canvas_h = (ruler_h + row_h * 5.0_f32 + 16.0_f32).max(avail.y);
             let (rect, response) =
                 ui.allocate_exact_size(Vec2::new(avail.x.max(300.0), canvas_h), Sense::click_and_drag());
 
@@ -94,7 +94,7 @@ pub fn show_timeline(app: &mut RecoRaApp, ctx: &egui::Context) {
                 let ms = (frac as f64) * total_ms;
                 painter.line_segment(
                     [Pos2::new(x, rect.min.y + ruler_h - 6.0), Pos2::new(x, rect.min.y + ruler_h)],
-                    Stroke::new(1.0, palette.hairline),
+                    Stroke::new(1.0_f32, palette.hairline),
                 );
                 painter.text(
                     Pos2::new(x + 2.0, rect.min.y + 4.0),
@@ -191,7 +191,7 @@ pub fn show_timeline(app: &mut RecoRaApp, ctx: &egui::Context) {
             let px = ms_to_x(app.playhead_ms);
             painter.line_segment(
                 [Pos2::new(px, rect.min.y), Pos2::new(px, rect.max.y)],
-                Stroke::new(2.0, palette.accent),
+                Stroke::new(2.0_f32, palette.accent),
             );
             painter.circle_filled(Pos2::new(px, rect.min.y + 6.0), 5.0, palette.accent);
         });
