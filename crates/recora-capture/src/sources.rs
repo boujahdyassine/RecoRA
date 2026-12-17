@@ -4,21 +4,20 @@ use crate::{CaptureRect, CaptureSource, CaptureSourceKind};
 use std::ffi::c_void;
 use std::mem::size_of;
 use std::path::PathBuf;
-use windows::core::{w, BOOL};
-use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+use windows::core::w;
+use windows::Win32::Foundation::{BOOL, HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Dwm::{
     DwmGetWindowAttribute, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS,
 };
 use windows::Win32::Graphics::Gdi::{
     EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW,
-    MONITORINFOF_PRIMARY,
 };
 use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetWindowLongPtrW, GetWindowRect, GetWindowTextLengthW, GetWindowTextW,
     IsIconic, IsWindowVisible, SetWindowDisplayAffinity, SystemParametersInfoW, GWL_EXSTYLE,
-    SPI_GETDESKWALLPAPER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
-    WS_EX_LAYERED, WS_EX_TRANSPARENT,
+    MONITORINFOF_PRIMARY, SPI_GETDESKWALLPAPER, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
+    WDA_EXCLUDEFROMCAPTURE, WDA_NONE, WS_EX_LAYERED, WS_EX_TRANSPARENT,
 };
 
 pub fn enumerate_all_sources() -> Vec<CaptureSource> {

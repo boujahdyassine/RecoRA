@@ -68,10 +68,12 @@ fn create_capture_item(source: &CaptureSource) -> Result<GraphicsCaptureItem, Ca
         match source.kind {
             CaptureSourceKind::Display { monitor_handle, .. }
             | CaptureSourceKind::Area { monitor_handle, .. } => interop
-                .CreateForMonitor::<GraphicsCaptureItem>(HMONITOR(monitor_handle as *mut c_void))
+                .CreateForMonitor::<HMONITOR, GraphicsCaptureItem>(HMONITOR(
+                    monitor_handle as *mut c_void,
+                ))
                 .map_err(|e| CaptureError::Native(format!("CreateForMonitor failed: {e}"))),
             CaptureSourceKind::Window { hwnd } => interop
-                .CreateForWindow::<GraphicsCaptureItem>(HWND(hwnd as *mut c_void))
+                .CreateForWindow::<HWND, GraphicsCaptureItem>(HWND(hwnd as *mut c_void))
                 .map_err(|e| CaptureError::Native(format!("CreateForWindow failed: {e}"))),
         }
     }
