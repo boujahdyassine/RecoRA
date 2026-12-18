@@ -363,7 +363,7 @@ pub fn composite_frame_bgra(
                     cx,
                     cy,
                     scale_px,
-                    cur.sway_rad,
+                    cur.rotation_rad,
                     cur.opacity,
                 );
             }

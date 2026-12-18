@@ -379,7 +379,7 @@ pub fn show_preview_viewport(app: &mut RecoRaApp, ctx: &egui::Context) {
                             &frame_painter,
                             pos,
                             size_px,
-                            cur.sway_rad,
+                            cur.rotation_rad,
                             a,
                         );
                     }
