@@ -204,7 +204,7 @@ pub fn show_preview_viewport(app: &mut RecoRaApp, ctx: &egui::Context) {
                     Pos2::new(cx + u0_c * cw, cy + v0_c * ch),
                     Pos2::new(cx + u1_c * cw, cy + v1_c * ch),
                 );
-                egui::Image::new((tex.id(), frame_rect.size()))
+                egui::Image::from_texture((tex.id(), frame_rect.size()))
                     .uv(uv)
                     .rounding(Rounding::same(radius))
                     .paint_at(ui, frame_rect);

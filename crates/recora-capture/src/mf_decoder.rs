@@ -12,7 +12,6 @@ use windows::Win32::Media::MediaFoundation::{
     MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE, MF_PD_DURATION, MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING,
     MF_VERSION, MFSTARTUP_NOSOCKET,
 };
-use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
 
 // Exact Win32 ABI constants from mfreadwrite.h
@@ -26,20 +25,25 @@ fn unpack_u32_pair(packed: u64) -> (u32, u32) {
     ((packed >> 32) as u32, (packed & 0xFFFF_FFFF) as u32)
 }
 
-/// Constructs a stack `VT_I8` `PROPVARIANT` using the frozen Win32 x86_64 ABI layout.
-fn propvariant_i64(value: i64) -> PROPVARIANT {
-    let mut pv = PROPVARIANT::default();
-    let ptr = &mut pv as *mut PROPVARIANT as *mut u8;
+/// Runs `f` with a stack-allocated `VT_I8` `PROPVARIANT` using the frozen Win32 x86_64 ABI layout,
+/// inferring the exact `windows-rs` `PROPVARIANT` type directly from the Media Foundation call site.
+fn with_propvariant_i64<T, R>(value: i64, f: impl FnOnce(*const T) -> R) -> R {
+    assert!(std::mem::size_of::<T>() >= 16);
+    let mut pv: T = unsafe { std::mem::zeroed() };
+    let ptr = &mut pv as *mut T as *mut u8;
     unsafe {
         *(ptr as *mut u16) = 20u16; // VT_I8
         *(ptr.add(8) as *mut i64) = value;
     }
-    pv
+    f(&pv as *const T)
 }
 
 /// Extracts `VT_UI8` (21) or `VT_I8` (20) from a `PROPVARIANT` using the Win32 x86_64 ABI layout.
-fn propvariant_to_u64(pv: &PROPVARIANT) -> Option<u64> {
-    let ptr = pv as *const PROPVARIANT as *const u8;
+fn propvariant_to_u64<T>(pv: &T) -> Option<u64> {
+    if std::mem::size_of::<T>() < 16 {
+        return None;
+    }
+    let ptr = pv as *const T as *const u8;
     unsafe {
         let vt = *(ptr as *const u16);
         if vt == 21 || vt == 20 {
@@ -236,9 +240,10 @@ impl MfVideoDecoder {
         let need_seek = clamped_ms < self.last_ts_ms - 25.0 || (clamped_ms - self.last_ts_ms) > 900.0;
         if need_seek {
             let target_hns = (clamped_ms * 10_000.0).round() as i64;
-            let pv = propvariant_i64(target_hns);
             unsafe {
-                let _ = self.reader.SetCurrentPosition(&GUID::zeroed(), &pv);
+                let _ = with_propvariant_i64(target_hns, |pv_ptr| {
+                    self.reader.SetCurrentPosition(&GUID::zeroed(), pv_ptr)
+                });
             }
             self.last_ts_ms = -10_000.0;
         }

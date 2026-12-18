@@ -555,8 +555,10 @@ impl RecoRaApp {
                 }
                 let (w, h) = rgba.dimensions();
                 self.wallpaper_tex_dimensions = (w.max(1), h.max(1));
-                let color_img =
-                    egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], &rgba);
+                let color_img = egui::ColorImage::from_rgba_unmultiplied(
+                    [w as usize, h as usize],
+                    rgba.as_raw(),
+                );
                 self.wallpaper_texture = Some(ctx.load_texture(
                     "recora_custom_wallpaper",
                     color_img,

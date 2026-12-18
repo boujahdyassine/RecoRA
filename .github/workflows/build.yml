@@ -79,16 +79,16 @@ jobs:
             Write-Warning "Mirror failed ($url), trying next mirror..."
           }
 
-          if (-not $downloaded) {
-            throw "Failed to download FFmpeg from all mirrors."
+          if ($downloaded) {
+            Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+            $ffmpeg = Get-ChildItem -Path $extractDir -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
+            $ffprobe = Get-ChildItem -Path $extractDir -Recurse -Filter "ffprobe.exe" | Select-Object -First 1
+            if ($ffmpeg) { Copy-Item $ffmpeg.FullName "$stageBin/ffmpeg.exe" }
+            if ($ffprobe) { Copy-Item $ffprobe.FullName "$stageBin/ffprobe.exe" }
+            Write-Host "Bundled ffmpeg.exe and ffprobe.exe into $stageBin"
+          } else {
+            Write-Warning "FFmpeg mirrors temporarily unavailable; continuing with native Windows Media Foundation MP4 + pure-Rust GIF support."
           }
-
-          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
-          $ffmpeg = Get-ChildItem -Path $extractDir -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
-          $ffprobe = Get-ChildItem -Path $extractDir -Recurse -Filter "ffprobe.exe" | Select-Object -First 1
-          if ($ffmpeg) { Copy-Item $ffmpeg.FullName "$stageBin/ffmpeg.exe" }
-          if ($ffprobe) { Copy-Item $ffprobe.FullName "$stageBin/ffprobe.exe" }
-          Write-Host "Bundled ffmpeg.exe and ffprobe.exe into $stageBin"
 
       - name: Package downloadable Windows 10 ZIP artifact
         shell: pwsh
